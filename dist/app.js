@@ -39,7 +39,7 @@ const pushStrength=[
  {name:'Cable crunch',focus:'abs',sets:'3 × 12–15',note:'Finish controlled'}
 ];
 if(state.editorVersion!==4){state.currentExercises=fullBodyA.map(x=>({...x}));state.customExercises=[];state.editorVersion=4;}else state.currentExercises=state.currentExercises||fullBodyA.map(x=>({...x}));
-function save(){localStorage.setItem('forge-state',JSON.stringify(state))}
+function save(){localStorage.setItem('forge-state',JSON.stringify(state));window.dispatchEvent(new CustomEvent('forge:state-changed'))}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function idFor(x){return `plan-${x.id}`}
 function mealPlan(){
@@ -104,4 +104,9 @@ const manualMeals=[{name:'Paneer paratha',type:'Breakfast',protein:22,calories:5
 const picker=$('#meal-picker');manualMeals.forEach((m,i)=>{const b=document.createElement('button');b.className='meal-option'+(!i?' active':'');b.dataset.meal=i;b.innerHTML=`<strong>${m.name}</strong><small>${m.type} · ${m.protein}g protein · ${m.calories} kcal</small>`;picker.appendChild(b)});picker.onclick=e=>{const b=e.target.closest('.meal-option');if(b){$$('.meal-option').forEach(x=>x.classList.remove('active'));b.classList.add('active')}};
 $('#log-meal').onclick=()=>{const x=manualMeals[Number($('.meal-option.active').dataset.meal)],portion=$('#portion').value,ratio={Light:.75,Regular:1,Large:1.25}[portion],key=`manual-${Date.now()}`,log={...x,portion,key,protein:Math.round(x.protein*ratio),calories:Math.round(x.calories*ratio)};state.protein+=log.protein;state.calories+=log.calories;state.logs.unshift(log);state.streak=Math.max(1,state.streak);save();render();toast(`${log.name} added to today`)};
 $('#warmup').onclick=()=>toast('Warm-up timer is ready when you need it.');
+window.FORGE={
+  getState:()=>state,
+  hydrate:(payload)=>{Object.assign(state,payload);save();render();},
+  showCoachPlan:(plan)=>{const m=$('#modal');m.showModal();$('#modal-content').innerHTML=`<p class="eyebrow lime">YOUR AI COACH</p><h2>${plan.summary||'Plan updated'}</h2><p class="muted">${plan.tomorrow_workout||''}</p><p class="muted">${Array.isArray(plan.adjustments)?plan.adjustments.join('<br>'):''}</p>`;}
+};
 render();
