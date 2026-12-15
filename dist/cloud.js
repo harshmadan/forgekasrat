@@ -10,7 +10,7 @@ async function coachReview(){
   try{
     await sync();
     const {data:{session}}=await supabase.auth.getSession();
-    const response=await fetch("/.netlify/functions/coach",{method:"POST",headers:{authorization:`Bearer ${session?.access_token||""}`}});
+    const response=await fetch("/.netlify/functions/coach",{method:"POST",headers:{authorization:`Bearer ${session?.access_token||""}`,"content-type":"application/json"},body:JSON.stringify({currentSnapshot:window.FORGE.getState()})});
     const body=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(body.error||"Coach review could not run.");
     window.FORGE?.showCoachPlan({...body.plan,generatedAt:new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})});
