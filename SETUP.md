@@ -18,11 +18,11 @@ Deploy this folder as a Netlify site with:
 Add these environment variables in Netlify:
 
 - SUPABASE_URL: Supabase project URL
-- SUPABASE_ANON_KEY: Supabase publishable/anon key
-- SUPABASE_SERVICE_ROLE_KEY: Supabase service-role key (server only)
+- SUPABASE_PUBLISHABLE_KEY: Supabase publishable key
+- SUPABASE_SECRET_KEY: Supabase secret key (server only)
 - GEMINI_API_KEY: Gemini API key (server only)
 
-Never put the service-role or Gemini keys in dist, Git, or chat.
+Never put the Supabase secret or Gemini keys in dist, Git, or chat.
 
 ## 3. What persists
 
