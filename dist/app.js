@@ -4,18 +4,41 @@ Object.assign(state,{protein:state.protein||0,calories:state.calories||0,water:s
 const today=new Date(),day=today.getDay(),dayName=today.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase(),proteinGoal=100,calorieGoal=2600;
 const dayRules={0:{eggs:true,chicken:false},1:{eggs:true,chicken:true},2:{eggs:false,chicken:false},3:{eggs:true,chicken:true},4:{eggs:true,chicken:false},5:{eggs:true,chicken:true},6:{eggs:false,chicken:false}};
 const library=[
- {name:'Barbell bench press',focus:'chest'},{name:'Incline dumbbell press',focus:'chest'},{name:'Machine chest press',focus:'chest'},
- {name:'Lat pulldown',focus:'pull'},{name:'Seated cable row',focus:'pull'},{name:'Assisted pull-up',focus:'pull'},
- {name:'Leg press',focus:'lower'},{name:'Seated leg curl',focus:'lower'},{name:'Goblet squat',focus:'lower'},{name:'Hip thrust',focus:'lower'},
- {name:'Machine shoulder press',focus:'shoulders'},{name:'Lateral raise',focus:'shoulders'},{name:'Pallof press',focus:'core'}
+ ...['Flat bench press','Incline bench press','Decline bench press','Cable fly','Dumbbell fly','Pec deck fly','Push-up'].map(name=>({name,focus:'chest'})),
+ ...['Lat pulldown','Seated cable row','Barbell row','One-arm dumbbell row','Hyperextension','Machine row','T-bar row','Pull-up','Assisted pull-up'].map(name=>({name,focus:'back'})),
+ ...['Leg press','Leg extension','Back squat','Hamstring curl','Calf raise','Romanian deadlift','Bulgarian split squat','Hip thrust'].map(name=>({name,focus:'legs'})),
+ ...['Barbell curl','Hammer curl','Preacher curl','EZ-bar curl'].map(name=>({name,focus:'biceps'})),
+ ...['Overhead dumbbell extension','Rope pushdown','Close-grip bench press'].map(name=>({name,focus:'triceps'})),
+ ...['Lateral raise','Front raise','Shoulder press','Arnold press','Shrugs','Face pull'].map(name=>({name,focus:'shoulders'})),
+ ...['Cable crunch','Hanging knee raise','Dead bug','Plank','Ab-wheel rollout'].map(name=>({name,focus:'abs'})),
+ ...['Treadmill easy run','Treadmill intervals','Incline walk','Rowing machine'].map(name=>({name,focus:'stamina'}))
 ];
-const foundation=[
- {name:'Leg press',focus:'lower',sets:'2 × 10',note:'Start lighter than you think'},
- {name:'Machine chest press',focus:'chest',sets:'2 × 10',note:'Controlled, no grinding reps'},
- {name:'Neutral-grip lat pulldown',focus:'pull',sets:'2 × 10',note:'Smooth shoulders and ribs down'},
- {name:'Seated leg curl',focus:'lower',sets:'2 × 12',note:'Pause and control'},
- {name:'Pallof press',focus:'core',sets:'2 × 10 / side',note:'Brace; no back pain'}
+const fullBodyA=[
+ {name:'Leg press',focus:'legs',sets:'3 × 8–10',note:'2 reps in reserve'},
+ {name:'Flat bench press',focus:'chest',sets:'3 × 6–8',note:'Clean reps, no grinder'},
+ {name:'Lat pulldown',focus:'back',sets:'3 × 8–10',note:'Full stretch and control'},
+ {name:'Hamstring curl',focus:'legs',sets:'2 × 10–12',note:'Controlled eccentric'},
+ {name:'Shoulder press',focus:'shoulders',sets:'2 × 8–10',note:'Added in place of Pallof press'},
+ {name:'Cable crunch',focus:'abs',sets:'2 × 12–15',note:'Slow and braced'}
 ];
+const fullBodyB=[
+ {name:'Back squat',focus:'legs',sets:'3 × 5',note:'Easy technical weight only'},
+ {name:'Incline bench press',focus:'chest',sets:'3 × 6–8',note:'Leave 1–2 reps in reserve'},
+ {name:'Seated cable row',focus:'back',sets:'3 × 8–10',note:'No jerking'},
+ {name:'Leg extension',focus:'legs',sets:'2 × 12',note:'Controlled squeeze'},
+ {name:'Face pull',focus:'shoulders',sets:'2 × 12–15',note:'Shoulder health'},
+ {name:'Hanging knee raise',focus:'abs',sets:'2 × 8–12',note:'No swinging'}
+];
+const pushStrength=[
+ {name:'Flat bench press',focus:'chest',sets:'4 × 4–6',note:'Primary strength lift'},
+ {name:'Incline bench press',focus:'chest',sets:'3 × 6–8',note:'Controlled volume'},
+ {name:'Shoulder press',focus:'shoulders',sets:'3 × 6–8',note:'Seated if needed'},
+ {name:'Cable fly',focus:'chest',sets:'2 × 10–12',note:'Slow stretch'},
+ {name:'Lateral raise',focus:'shoulders',sets:'3 × 12–15',note:'No swinging'},
+ {name:'Rope pushdown',focus:'triceps',sets:'3 × 10–12',note:'Full lockout'},
+ {name:'Cable crunch',focus:'abs',sets:'3 × 12–15',note:'Finish controlled'}
+];
+if(state.editorVersion!==4){state.currentExercises=fullBodyA.map(x=>({...x}));state.customExercises=[];state.editorVersion=4;}else state.currentExercises=state.currentExercises||fullBodyA.map(x=>({...x}));
 function save(){localStorage.setItem('forge-state',JSON.stringify(state))}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function idFor(x){return `plan-${x.id}`}
@@ -32,14 +55,14 @@ function mealPlan(){
   {id:'dinner',time:'22:00',...dinner,kind:'meal'},
   {id:'topup',time:'23:30',title:'Only if genuinely hungry',detail:'Your usual hot milk. Skip it if you feel too full; do not force-feed.',protein:8,calories:150,kind:'drink'}
  ];}
-function sessionExercises(){return state.customExercises.length?state.customExercises:foundation}
+function sessionExercises(){return state.currentExercises}
 function focusOf(exercises=sessionExercises()){return [...new Set(exercises.map(x=>x.focus))]}
 function upcoming(){
- const f=focusOf(),order=f.includes('chest')?['Lower strength','Pull strength','Recovery / mobility','Chest + shoulders strength','Lower + core']:
- f.includes('lower')?['Pull strength','Chest strength','Recovery / mobility','Lower strength','Upper strength']:
- f.includes('pull')?['Lower strength','Chest + shoulders strength','Recovery / mobility','Pull strength','Lower + core']:
- ['Chest strength','Lower strength','Recovery / mobility','Pull strength','Full body'];
- return order.map((name,i)=>({name,detail:name.includes('Recovery')?'Walk, mobility, hydration and sleep.':name.includes('Lower')?'Leg press · leg curl · split squat · core':name.includes('Pull')?'Pulldown · row · rear delt · curls':'Press variation · row/pulldown · accessories'}));
+ const f=focusOf(),order=f.includes('chest')?['Pull strength + easy run','Legs + abs','Cricket / stamina','Push strength']:
+ f.includes('back')?['Legs + abs','Push strength','Cricket / stamina','Pull strength']:
+ f.includes('legs')?['Push strength','Pull strength + easy run','Legs + abs']:
+ ['Push strength','Pull strength','Legs + abs','Cricket / stamina'];
+ return order.map(name=>({name,detail:name.includes('Legs')?'Back squat · leg press · hamstring curl · calves · abs':name.includes('Pull')?'Pull-up/pulldown · row · face pull · biceps · 15–20 min easy run':name.includes('Cricket')?'Cricket match or 20–30 min easy run · mobility · core':'Bench press · incline press · shoulder press · lateral raise · triceps · abs'}));
 }
 function renderTotals(){ $('#protein-value').textContent=state.protein;$('#protein-sub').textContent=state.protein;$('#calorie-value').textContent=state.calories.toLocaleString();$('#calorie-sub').textContent=state.calories.toLocaleString();$('#water-value').textContent=state.water;$('.protein').style.setProperty('--pct',`${Math.min(100,state.protein/proteinGoal*100)}%`);$('.calories').style.setProperty('--pct',`${Math.min(100,state.calories/calorieGoal*100)}%`);$('.water').style.setProperty('--pct',`${Math.min(100,state.water/8*100)}%`)}
 function renderToday(){
@@ -50,11 +73,11 @@ function renderToday(){
 }
 function renderLog(){ $('#weight-input').value=state.weight;$('#streak').textContent=`${state.streak} days`;$('#food-log').innerHTML=state.logs.length?state.logs.map((x,i)=>`<div class="log-entry"><span>${x.name}<small> · ${x.portion}</small></span><b>${x.calories} kcal</b><button class="remove-log" data-log="${i}" aria-label="Delete ${x.name}">×</button></div>`).join(''):'<p class="muted">Nothing logged yet.</p>';}
 function renderPlan(){
- const f=focusOf(), isFoundation=state.phase==='foundation';$('#phase-label').textContent=isFoundation?`FOUNDATION • ${state.foundationSessions}/2 SESSIONS LOGGED`:'STRENGTH BLOCK • ADAPTIVE';$('#phase-copy').textContent=isFoundation?'Two controlled full-body sessions with at least one recovery day between them. Then you can start the strength block.':'The upcoming order changes from what you logged. It avoids hammering the same focus on consecutive days.';$('#custom-focus').textContent=f.length?f.join(' + '):'Foundation';
+ const f=focusOf(), isFoundation=state.phase==='foundation';$('#phase-label').textContent=isFoundation?`TWO-DAY RETURN • ${state.foundationSessions}/2 SESSIONS LOGGED`:'STRENGTH BLOCK • ADAPTIVE';$('#phase-copy').textContent=isFoundation?'Full body A, then full body B on the next day. Keep both controlled; after that, shift straight into the strength split.':'The upcoming order changes from what you logged, while keeping push, pull, legs, abs and stamina in the week.';$('#custom-focus').textContent=f.length?f.join(' + '):'Full body';
  $('#editable-workout-list').innerHTML=sessionExercises().map((x,i)=>`<label><span>${x.name}<small class="exercise-note">${x.focus} focus · ${x.note||'custom'}</small></span><em>${x.sets||'3 × 8–10'}</em><button class="remove-exercise" data-remove-exercise="${i}">Remove</button></label>`).join('');
  $('#plan-rule').textContent=f.includes('chest')?'Chest work logged: the generator will schedule lower body next.':f.includes('lower')?'Lower work logged: the generator will schedule pull next.':'Choose an exercise. The generator uses its focus to order the following sessions.';
- const cards=isFoundation?[{name:'Session A • Full body',detail:'Leg press · chest press · pulldown · leg curl · core'},{name:'Recovery day',detail:'Easy walk, mobility, hydration, sleep'},{name:'Session B • Full body',detail:'Goblet squat · incline press · supported row · hip thrust'}]:(state.nextSessions.length?state.nextSessions:upcoming());
- $('#split-grid').innerHTML=cards.map((x,i)=>`<article class="card day-card ${i===0?'featured':''}"><p class="day">${i===0?'NEXT':`SESSION ${i+1}`}</p><h2>${x.name}</h2><ul>${x.detail.split(' · ').map(a=>`<li>${a}</li>`).join('')}</ul><button class="${i===0?'primary':'secondary'}">${i===0?(isFoundation?'Complete then recover':'Next up'):'Planned'}</button></article>`).join('');
+ const cards=isFoundation?[{name:'Today • Full body A',detail:'Leg press · flat bench · pulldown · ham curl · shoulder press · abs'},{name:'Tomorrow • Full body B',detail:'Back squat · incline bench · cable row · leg extension · face pull · abs'},{name:'Then • Push strength',detail:'Bench · incline press · shoulder press · triceps · abs'},{name:'Then • Pull + easy run',detail:'Pulldown/pull-up · row · face pull · biceps · 15–20 min easy run'},{name:'Then • Legs + abs',detail:'Squat · leg press · ham curl · calves · abs'}]:(state.nextSessions.length?state.nextSessions:upcoming());
+ $('#split-grid').innerHTML=cards.map((x,i)=>`<article class="card day-card ${i===0?'featured':''}"><p class="day">${i===0?'NEXT':`SESSION ${i+1}`}</p><h2>${x.name}</h2><ul>${x.detail.split(' · ').map(a=>`<li>${a}</li>`).join('')}</ul><button class="${i===0?'primary':'secondary'}">${i===0?(isFoundation?'Today’s session':'Next up'):'Planned'}</button></article>`).join('');
 }
 function render(){renderTotals();renderToday();renderLog();renderPlan();}
 function logFood(x,portion='Planned'){const key=idFor(x);if(state.completed.includes(key))return toast('Already logged.');state.protein+=x.protein||0;state.calories+=x.calories||0;state.logs.unshift({name:x.title,portion,protein:x.protein||0,calories:x.calories||0,key});state.completed.push(key);state.streak=Math.max(1,state.streak);save();render();toast(`${x.title} logged.`)}
@@ -63,7 +86,7 @@ function setView(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===i
 function openExercisePicker(){
  const modal=$('#modal');modal.showModal();$('#modal-content').innerHTML='<p class="eyebrow lime">ADD TO TODAY’S SESSION</p><h2>Search exercises</h2><input class="exercise-search" id="exercise-search" placeholder="Search chest, row, leg…" autofocus><div class="modal-list" id="exercise-results"></div>';
  const draw=q=>$('#exercise-results').innerHTML=library.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())||x.focus.includes(q.toLowerCase())).map((x,i)=>`<button data-library="${library.indexOf(x)}"><strong>${x.name}</strong><small> · ${x.focus}</small></button>`).join('')||'<p class="muted">No matching exercise.</p>';
- draw('');$('#exercise-search').oninput=e=>draw(e.target.value);$('#exercise-results').onclick=e=>{const b=e.target.closest('[data-library]');if(!b)return;const x=library[Number(b.dataset.library)];if(state.customExercises.some(v=>v.name===x.name))return toast('Already in today’s session.');state.customExercises.push({...x,sets:'3 × 8–10',note:'Added by you'});save();modal.close();render();toast(`${x.name} added. Regenerate to update upcoming days.`)};
+ draw('');$('#exercise-search').oninput=e=>draw(e.target.value);$('#exercise-results').onclick=e=>{const b=e.target.closest('[data-library]');if(!b)return;const x=library[Number(b.dataset.library)];if(state.currentExercises.some(v=>v.name===x.name))return toast('Already in today’s session.');state.currentExercises.push({...x,sets:'3 × 8–10',note:'Added by you'});save();modal.close();render();toast(`${x.name} added. Your list is preserved; regenerate updates only upcoming days.`)};
 }
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));$('.mobile-menu').onclick=()=>toast('Use the bottom navigation on mobile.');
 $('#timeline').onclick=e=>{const b=e.target.closest('.time-item');if(!b)return;const x=mealPlan().find(v=>v.id===b.dataset.task);if(x.kind==='workout')return setView('plan');logFood(x)};
@@ -71,10 +94,10 @@ $('#meal-chart').onclick=e=>{const b=e.target.closest('[data-plan]');if(b)logFoo
 $('#food-log').onclick=e=>{const b=e.target.closest('[data-log]');if(b)deleteLog(Number(b.dataset.log))};
 $$('[data-water]').forEach(b=>b.onclick=()=>{state.water=Math.min(8,state.water+Number(b.dataset.water));state.streak=Math.max(1,state.streak);save();render();toast('Hydration logged');});
 $$('.moods button').forEach(b=>b.onclick=()=>{$$('.moods button').forEach(x=>x.classList.remove('active'));b.classList.add('active');toast(`Feeling ${b.dataset.mood.toLowerCase()} — logged.`)});
-$('#start-workout').onclick=()=>{const modal=$('#modal');modal.showModal();$('#modal-content').innerHTML=`<p class="eyebrow lime">${state.phase==='foundation'?'FOUNDATION SESSION':'STRENGTH SESSION'}</p><h2>Start controlled.</h2><p class="muted">Use loads you can control cleanly. Stop if your back pain returns or form changes.</p><button class="primary full" id="finish-session">Finish and log</button>`;$('#finish-session').onclick=()=>{modal.close();if(!state.completed.includes('workout-session')){state.completed.push('workout-session');if(state.phase==='foundation')state.foundationSessions=Math.min(2,state.foundationSessions+1)}state.streak=Math.max(1,state.streak);save();render();toast(state.foundationSessions===2?'Two foundation sessions logged. You can now regenerate your strength block.':'Session logged. Recover before the next full-body session.')}};
+ $('#start-workout').onclick=()=>{const modal=$('#modal');modal.showModal();$('#modal-content').innerHTML=`<p class="eyebrow lime">${state.phase==='foundation'?'FULL-BODY RETURN':'STRENGTH SESSION'}</p><h2>Start controlled.</h2><p class="muted">You trained for three months and only took two weeks away, so this is a ramp-up—not a beginner reset. Keep the first two days technically clean; stop if back pain returns.</p><button class="primary full" id="finish-session">Finish and log</button>`;$('#finish-session').onclick=()=>{modal.close();if(!state.completed.includes('workout-session')){state.completed.push('workout-session');if(state.phase==='foundation'){state.foundationSessions=Math.min(2,state.foundationSessions+1);if(state.foundationSessions===1)state.currentExercises=fullBodyB.map(x=>({...x}));}}state.streak=Math.max(1,state.streak);save();render();toast(state.foundationSessions===2?'Two full-body sessions logged. Tap regenerate to begin your strength block.':'Session A logged. Tomorrow is Full Body B.')}};
 $('#add-exercise').onclick=openExercisePicker;
-$('#editable-workout-list').onclick=e=>{const b=e.target.closest('[data-remove-exercise]');if(!b)return;state.customExercises.splice(Number(b.dataset.removeExercise),1);save();render();toast('Exercise removed from your session.')};
-$('#regenerate-plan').onclick=()=>{if(state.phase==='foundation'&&state.foundationSessions<2)return toast(`Log ${2-state.foundationSessions} more foundation session before starting strength.`);state.phase='strength';state.nextSessions=upcoming();save();render();toast('Strength block regenerated from your selected exercises.')};
+ $('#editable-workout-list').onclick=e=>{const b=e.target.closest('[data-remove-exercise]');if(!b)return;state.currentExercises.splice(Number(b.dataset.removeExercise),1);save();render();toast('Exercise removed. The rest of your session stays intact.')};
+ $('#regenerate-plan').onclick=()=>{if(state.phase==='foundation'&&state.foundationSessions<2)return toast(`Log ${2-state.foundationSessions} full-body sessions before starting strength.`);if(state.phase==='foundation'){state.phase='strength';state.currentExercises=pushStrength.map(x=>({...x}));}state.nextSessions=upcoming();save();render();toast('Strength block regenerated from your current exercise focus.')};
 $('#log-weight').onclick=()=>setView('progress');$('#save-weight').onclick=()=>{state.weight=$('#weight-input').value;save();toast(`Weigh-in saved: ${state.weight} kg`)};
 $('#check-in').onclick=()=>{const m=$('#modal');m.showModal();$('#modal-content').innerHTML='<p class="eyebrow lime">DAILY CHECK-IN</p><h2>Keep this honest.</h2><div class="modal-list"><button data-check="Digestion was fine">Digestion was fine</button><button data-check="Low energy today">Low energy today</button><button data-check="Sleep needs work">Sleep needs work</button></div>';$$('[data-check]',m).forEach(b=>b.onclick=()=>{m.close();toast(b.dataset.check+' — noted.')})};$('.close').onclick=()=>$('#modal').close();
 const manualMeals=[{name:'Paneer paratha',type:'Breakfast',protein:22,calories:570},{name:'Poha with cashews',type:'Breakfast',protein:10,calories:390},{name:'Roti, paneer & vegetables',type:'Lunch',protein:27,calories:650},{name:'Chicken, roti & vegetables',type:'Dinner',protein:43,calories:700},{name:'Dates + almonds/cashews',type:'Snack',protein:6,calories:260},{name:'Bread + dates pre-workout',type:'Snack',protein:7,calories:280}];
