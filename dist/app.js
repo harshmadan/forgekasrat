@@ -106,6 +106,7 @@ $('#log-meal').onclick=()=>{const x=manualMeals[Number($('.meal-option.active').
 $('#warmup').onclick=()=>toast('Warm-up timer is ready when you need it.');
 window.FORGE={
   getState:()=>state,
+  notify:toast,
   hydrate:(payload)=>{Object.assign(state,payload);save();render();},
   showCoachPlan:(plan)=>{const m=$('#modal');m.showModal();const box=$('#modal-content');box.replaceChildren();const add=(tag,text,className='')=>{const el=document.createElement(tag);el.textContent=text;el.className=className;box.append(el)};add('p','YOUR AI COACH','eyebrow lime');add('h2',plan.summary||'Plan updated');if(plan.generatedAt)add('p',`Gemini reviewed your saved logs • ${plan.generatedAt}`,'muted');if(plan.tomorrow_workout)add('p',plan.tomorrow_workout,'muted');if(Array.isArray(plan.meal_timeline)&&plan.meal_timeline.length){add('h3','Tomorrow’s food timing');plan.meal_timeline.forEach(item=>add('p',typeof item==='string'?item:JSON.stringify(item),'muted'));}if(Array.isArray(plan.adjustments)&&plan.adjustments.length){add('h3','Coach adjustments');plan.adjustments.forEach(item=>add('p',`• ${item}`,'muted'));}if(Array.isArray(plan.warnings)&&plan.warnings.length){add('h3','Watch-outs');plan.warnings.forEach(item=>add('p',`• ${item}`,'muted'));}}
 };
