@@ -10,6 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .exercise-note{display:block;color:#969ba5;font-size:.67rem;font-weight:400;margin-top:3px}.meal-chart{margin-top:18px}.meal-row{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:start;padding:15px 0;border-bottom:1px solid #2a2e35}.meal-row time{font:11px 'DM Mono',monospace;color:#bbff24;padding-top:3px}.meal-row strong{font-size:.9rem}.meal-row p{font-size:.78rem;line-height:1.45;color:#969ba5;margin:4px 0 0}.log-plan{border:1px solid #41474f;background:#20242a;border-radius:7px;color:#e7ebe8;font-size:.7rem;font-weight:700;padding:8px 10px}.log-plan:hover{border-color:#bbff24;color:#bbff24}@media(max-width:480px){.meal-row{grid-template-columns:44px 1fr}.meal-row .log-plan{grid-column:2;justify-self:start}.exercise-note{max-width:160px}}
+  </style>
 </head>
 <body>
   <div class="grain"></div>
@@ -35,27 +38,20 @@
 
     <section class="view active" id="today">
       <div class="hero">
-        <div><p class="eyebrow lime">DAY 01 / FOUNDATION BLOCK</p><h1>Today: <em>Build</em></h1><p class="lede">Your next action is simple. Hit it, log it, move on.</p></div>
+        <div><p class="eyebrow lime" id="today-kicker">TUESDAY / FOUNDATION WEEK</p><h1>Today: <em>Build</em></h1><p class="lede">A real plan for today — nothing is checked until you check it.</p></div>
         <div class="goal"><span>62 <small>kg</small></span><b></b><span class="muted">70 <small>kg</small></span><label>+8 kg mission</label></div>
       </div>
 
       <div class="grid two-top">
         <article class="card timeline-card">
           <div class="card-head"><div><p class="eyebrow">YOUR DAY</p><h2>Keep it moving</h2></div><button class="text-btn" data-view="food">See food log</button></div>
-          <div class="timeline" id="timeline">
-            <button class="time-item done" data-task="water"><time>08:00</time><span class="timeline-dot">✓</span><strong>Wake + hydrate</strong><small>Water, milk & coffee</small></button>
-            <button class="time-item" data-task="breakfast"><time>10:30</time><span class="timeline-dot"></span><strong>First proper meal</strong><small>Log your breakfast</small></button>
-            <button class="time-item" data-task="lunch"><time>15:00</time><span class="timeline-dot"></span><strong>Lunch</strong><small>Home food, sensible portion</small></button>
-            <button class="time-item focus" data-task="preworkout"><time>18:15</time><span class="timeline-dot"></span><strong>Pre-workout</strong><small>Light fuel — not a food coma</small></button>
-            <button class="time-item" data-task="workout"><time>19:30</time><span class="timeline-dot"></span><strong>Gym session</strong><small>Upper body strength</small></button>
-            <button class="time-item" data-task="dinner"><time>22:00</time><span class="timeline-dot"></span><strong>Dinner + recover</strong><small>Protein and proper sleep</small></button>
-          </div>
+          <div class="timeline" id="timeline"></div>
         </article>
         <article class="card targets-card">
           <div class="card-head"><div><p class="eyebrow">DAILY TARGETS</p><h2>What matters today</h2></div><button class="more" aria-label="More">•••</button></div>
           <div class="rings">
-            <div class="ring protein"><span><b id="protein-value">0</b><small>g</small></span></div><div class="ring-copy"><strong>Protein</strong><p><b id="protein-sub">0</b> / <span>130g</span></p></div>
-            <div class="ring calories"><span><b id="calorie-value">0</b><small> kcal</small></span></div><div class="ring-copy"><strong>Calories</strong><p><b id="calorie-sub">0</b> / <span>2,600</span></p></div>
+            <div class="ring protein"><span><b id="protein-value">0</b><small>g</small></span></div><div class="ring-copy"><strong>Protein</strong><p><b id="protein-sub">0</b> / <span>100g starter</span></p></div>
+            <div class="ring calories"><span><b id="calorie-value">0</b><small> kcal</small></span></div><div class="ring-copy"><strong>Calories</strong><p><b id="calorie-sub">0</b> / <span>2,600 starter</span></p></div>
             <div class="ring water"><span><b id="water-value">0</b><small> / 8</small></span></div><div class="ring-copy"><strong>Water</strong><p>Glasses logged</p></div>
           </div>
           <div class="water-actions"><button class="quick-add" data-water="1">+ 1 glass</button><button class="quick-add ghost" data-water="2">+ 2 glasses</button></div>
@@ -63,13 +59,8 @@
       </div>
 
       <div class="grid bottom-grid">
-        <article class="card workout-card"><div class="card-head"><div><p class="eyebrow">19:30 • UPPER STRENGTH</p><h2>Tonight’s workout</h2></div><button class="pill" data-view="plan">Open plan</button></div>
-          <div class="workout-list" id="workout-list">
-            <label><input type="checkbox"><span>Incline dumbbell press</span><em>3 × 8–10</em></label>
-            <label><input type="checkbox"><span>Lat pulldown</span><em>3 × 8–10</em></label>
-            <label><input type="checkbox"><span>Seated cable row</span><em>3 × 10–12</em></label>
-            <label><input type="checkbox"><span>Machine shoulder press</span><em>2 × 10</em></label>
-          </div><button class="primary full" id="start-workout">Start session <span>35–55 min</span></button>
+        <article class="card workout-card"><div class="card-head"><div><p class="eyebrow" id="workout-kicker">19:30 • FOUNDATION FULL BODY</p><h2>Tonight’s workout</h2></div><button class="pill" data-view="plan">Why this plan?</button></div>
+          <div class="workout-list" id="workout-list"></div><button class="primary full" id="start-workout">Start session <span>40–50 min</span></button>
         </article>
         <article class="card momentum-card"><div class="card-head"><div><p class="eyebrow">MOMENTUM</p><h2>Weight trend</h2></div><select aria-label="Trend range"><option>8 weeks</option><option>4 weeks</option></select></div>
           <div class="chart"><div class="ylabels"><span>64</span><span>63</span><span>62</span><span>61</span></div><svg viewBox="0 0 550 180" preserveAspectRatio="none" aria-label="Weight trend chart"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#bbff24" stop-opacity=".32"/><stop offset="1" stop-color="#bbff24" stop-opacity="0"/></linearGradient></defs><path class="area" d="M20 152 C95 145, 120 125, 175 130 S265 110, 330 105 S420 92, 520 58 L520 180 L20 180Z"/><path class="line" d="M20 152 C95 145, 120 125, 175 130 S265 110, 330 105 S420 92, 520 58"/><circle cx="520" cy="58" r="5"/></svg></div>
@@ -80,7 +71,7 @@
     </section>
 
     <section class="view" id="plan"><div class="page-title"><p class="eyebrow lime">FOUNDATION BLOCK • WEEK 1</p><h1>Train hard. Recover harder.</h1><p class="lede">Five lifting days, Saturday engine work, cricket on Sunday. No “do or die” nonsense on compound lifts.</p></div><div class="split-grid" id="split-grid"></div></section>
-    <section class="view" id="food"><div class="page-title"><p class="eyebrow lime">PORTION-BASED TRACKING</p><h1>Food that fits your life.</h1><p class="lede">No scale needed. Log the meal, choose the portion, and keep the day moving.</p></div><div class="food-layout"><article class="card meal-log"><div class="card-head"><h2>Log a meal</h2><span class="pill">Today</span></div><div class="meal-picker" id="meal-picker"></div><div class="portion-selector"><label>Portion <select id="portion"><option value="Light">Light</option><option value="Regular" selected>Regular</option><option value="Large">Large</option></select></label><button class="primary" id="log-meal">Add to today</button></div></article><article class="card meal-guide"><p class="eyebrow">YOUR RULES</p><h2>Simple, practical fuel</h2><ul><li>Indian home meals first</li><li>Eggs up to 5–6 days/week</li><li>Chicken up to 3 days/week</li><li>Keep pre-workout light and familiar</li><li>Track digestion — don’t force foods</li></ul><div class="food-log" id="food-log"><p class="muted">Nothing logged yet.</p></div></article></div></section>
+    <section class="view" id="food"><div class="page-title"><p class="eyebrow lime">TUESDAY MEAL CHART</p><h1>Eat with a purpose.</h1><p class="lede">This is your actual training-day schedule. Your normal home meals stay; the planned snack and pre-workout bridge the long gaps.</p></div><div class="food-layout"><article class="card meal-guide"><p class="eyebrow">TODAY’S PLAN</p><h2>Timed meal chart</h2><div class="meal-chart" id="meal-chart"></div></article><article class="card meal-log"><div class="card-head"><h2>Log a meal</h2><span class="pill">Today</span></div><p class="muted">Use this only when your meal differed from the planned chart.</p><div class="meal-picker" id="meal-picker"></div><div class="portion-selector"><label>Portion <select id="portion"><option value="Light">Light</option><option value="Regular" selected>Regular</option><option value="Large">Large</option></select></label><button class="primary" id="log-meal">Add to today</button></div><div class="food-log" id="food-log"><p class="muted">Nothing logged yet.</p></div></article></div></section>
     <section class="view" id="progress"><div class="page-title"><p class="eyebrow lime">MEASURE THE RIGHT THINGS</p><h1>Progress without obsession.</h1></div><div class="progress-grid"><article class="card weigh-card"><h2>Morning weigh-in</h2><p class="muted">Use a weekly average. Daily fluctuations are noise.</p><div><input id="weight-input" type="number" min="40" max="120" step=".1" value="62.0" aria-label="Weight in kilograms"><span>kg</span><button class="primary" id="save-weight">Save</button></div></article><article class="card"><p class="eyebrow">PERSONAL RECORDS</p><h2>Baseline</h2><dl><div><dt>Pull-ups</dt><dd>3</dd></div><div><dt>Push-ups</dt><dd>20</dd></div><div><dt>Flat bench</dt><dd>60 kg</dd></div></dl></article><article class="card"><p class="eyebrow">STREAK</p><h2 id="streak">0 days</h2><p class="muted">A day counts when you log at least one meaningful action.</p></article></div></section>
     <section class="view" id="cricket"><div class="page-title"><p class="eyebrow lime">SUNDAY MATCH PREP</p><h1>Stay useful for all 20 overs.</h1><p class="lede">Conditioning builds your engine; recovery protects Monday’s training.</p></div><div class="cricket-grid"><article class="card"><p class="eyebrow">SATURDAY</p><h2>Prime, don’t punish</h2><ol><li>8 min easy jog / brisk walk</li><li>Dynamic warm-up and shoulder circles</li><li>4 short controlled strides</li><li>Stop fresh — Sunday is the session</li></ol></article><article class="card"><p class="eyebrow">BEFORE BOWLING</p><h2>Warm up deliberately</h2><p class="muted">Do not repeat the no-warm-up mistake that triggered your back pain. Start easy; build your run-up and effort gradually.</p><button class="primary" id="warmup">Start warm-up timer</button></article><article class="card"><p class="eyebrow">AFTER THE MATCH</p><h2>Recover, then assess</h2><p class="muted">Log bowling overs, soreness, hydration and sleep. The app can adapt your Monday session next.</p></article></div></section>
     <section class="view" id="profile"><div class="page-title"><p class="eyebrow lime">YOUR FORGE</p><h1>Built for your actual life.</h1></div><div class="profile-grid"><article class="card"><p class="eyebrow">PROFILE</p><h2>24 / Male / 5'10"</h2><p>62 kg → 70 kg • Commercial gym</p></article><article class="card"><p class="eyebrow">SCHEDULE</p><h2>Gym at 19:30</h2><p>Office 10:00–19:00 • Dinner around 22:00 • Sunday cricket</p></article><article class="card"><p class="eyebrow">FOOD GUARDRAILS</p><h2>Keep it digestible</h2><p>No whey, soy, oats, legumes, peanuts, bananas or seeds.</p></article></div></section>
