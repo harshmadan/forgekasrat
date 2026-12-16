@@ -6,7 +6,8 @@ const overlay = document.querySelector("#auth-overlay"),
   signOut = document.querySelector("#sign-out");
 let supabase,
   user,
-  syncTail = Promise.resolve();
+  syncTail = Promise.resolve(),
+  activatedAccessToken = "";
 const day = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const say = (x) => (status.textContent = x);
@@ -110,11 +111,20 @@ async function estimateMeal(description, mealType) {
   return body.estimate;
 }
 async function activate(session) {
-  user = session.user;
-  overlay.hidden = true;
-  signOut.hidden = false;
-  await load();
-  await sync();
+  if (!session?.access_token || activatedAccessToken === session.access_token)
+    return;
+  activatedAccessToken = session.access_token;
+  try {
+    user = session.user;
+    overlay.hidden = true;
+    signOut.hidden = false;
+    await load();
+    await sync();
+  } catch (error) {
+    // Permit a manual retry if loading this token's cloud snapshot failed.
+    activatedAccessToken = "";
+    throw error;
+  }
 }
 async function boot() {
   try {
@@ -146,6 +156,7 @@ async function boot() {
     supabase.auth.onAuthStateChange(async (event, s) => {
       user = s?.user;
       if (!user) {
+        activatedAccessToken = "";
         overlay.hidden = false;
         signOut.hidden = true;
         say(
@@ -157,7 +168,9 @@ async function boot() {
         return;
       }
       try {
-        await activate(s);
+        // getSession already handles INITIAL_SESSION; running load again can
+        // hydrate an older in-flight snapshot over the just-reset day.
+        if (event !== "INITIAL_SESSION") await activate(s);
       } catch (error) {
         cloud(`Sync blocked: ${error.code || "error"}`, true);
       }

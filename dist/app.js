@@ -470,7 +470,14 @@ function renderWeightTrend() {
     .map((entry) => ({ ...entry, value: Number(entry.value) }))
     .filter((entry) => Number.isFinite(entry.value))
     .slice(-8);
-  $("#current-weight").textContent = `${Number(state.weight).toFixed(1)} kg`;
+  const currentWeight = Number(state.weight);
+  const remaining = Math.max(0, 70 - currentWeight);
+  $("#current-weight").textContent = `${currentWeight.toFixed(1)} kg`;
+  $("#hero-weight").innerHTML = `${currentWeight.toFixed(1)} <small>kg</small>`;
+  $("#hero-gap").textContent =
+    `${remaining > 0 ? "+" : ""}${remaining.toFixed(1)} kg mission`;
+  $("#profile-weight").textContent =
+    `${currentWeight.toFixed(1)} kg → 70 kg • Commercial gym`;
   if (history.length < 2) {
     $("#weight-pace").textContent = "Log weekly";
     chart.innerHTML =
@@ -733,7 +740,15 @@ $("#start-workout").onclick = () => {
         "",
       )}</div><button class="primary full" id="finish-session">Save session</button>`;
   $("#finish-session").onclick = () => {
-    const exercises = sessionExercises()
+    // Capture the plan that was on screen before foundation progression changes it.
+    // Otherwise a Full Body A log is incorrectly compared with Full Body B.
+    const plannedExercises = sessionExercises().map((x) => ({
+      name: x.name,
+      focus: x.focus,
+      sets: x.sets,
+      note: x.note,
+    }));
+    const exercises = plannedExercises
       .map((x, i) => {
         const sets = Array.from({ length: setCount(x) }, (_, set) => ({
           load: modal.querySelector(`[data-load="${i}-${set}"]`).value,
@@ -750,6 +765,7 @@ $("#start-workout").onclick = () => {
     state.workoutLogs.unshift({
       date: new Date().toISOString(),
       phase: state.phase,
+      plannedExercises,
       exercises,
     });
     modal.close();
@@ -893,9 +909,14 @@ window.FORGE = {
   getState: () => state,
   notify: toast,
   hydrate: (payload) => {
-    Object.assign(state, payload);
+    // A snapshot is stored under its calendar day. Never let an old payload
+    // resurrect yesterday's meals, mood, ticks or workout on a new day.
+    if (payload?.activeDate && payload.activeDate !== activeDate) return;
+    Object.assign(state, payload, { activeDate });
     reconcileHomeMeals();
-    save();
+    // Loading cloud state must not emit a save event: that used to create a
+    // second competing write during sign-in and could restore stale state.
+    localStorage.setItem("forge-state", JSON.stringify(state));
     render();
   },
   showCoachPlan: (plan) => {
@@ -917,7 +938,15 @@ window.FORGE = {
         `Gemini reviewed your saved logs • ${plan.generatedAt}`,
         "muted",
       );
-    if (plan.tomorrow_workout) add("p", plan.tomorrow_workout, "muted");
+    if (plan.tomorrow_workout) {
+      const workout =
+        typeof plan.tomorrow_workout === "string"
+          ? plan.tomorrow_workout
+          : [plan.tomorrow_workout.name, plan.tomorrow_workout.focus]
+              .filter(Boolean)
+              .join(" — ");
+      if (workout) add("p", workout, "muted");
+    }
     if (Array.isArray(plan.meal_timeline) && plan.meal_timeline.length) {
       add("h3", "Tomorrow’s food timing");
       plan.meal_timeline.forEach((item) =>
@@ -930,9 +959,14 @@ window.FORGE = {
         ),
       );
     }
-    if (Array.isArray(plan.adjustments) && plan.adjustments.length) {
+    const adjustments = Array.isArray(plan.adjustments)
+      ? plan.adjustments
+      : plan.adjustments
+        ? [plan.adjustments]
+        : [];
+    if (adjustments.length) {
       add("h3", "Coach adjustments");
-      plan.adjustments.forEach((item) => add("p", `• ${item}`, "muted"));
+      adjustments.forEach((item) => add("p", `• ${item}`, "muted"));
     }
     if (Array.isArray(plan.warnings) && plan.warnings.length) {
       add("h3", "Watch-outs");
